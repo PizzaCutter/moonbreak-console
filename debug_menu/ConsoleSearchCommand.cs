@@ -10,6 +10,8 @@ namespace Moonbreak
     /// "<see cref="Command"/> {picked}" through the console. The choices come from <see cref="Options"/>
     /// (fixed, set in the inspector) or, for live data, from a subclass overriding <see cref="BuildOptions"/>.
     /// They are rebuilt every time the field gains focus, so live sources (enemies alive right now) are never stale.
+    /// The list closes on a pick, on a click anywhere outside the field and the list, and when the row is hidden (another
+    /// category, or the menu closed).
     /// </summary>
     public partial class ConsoleSearchCommand : Control
     {
@@ -29,6 +31,7 @@ namespace Moonbreak
             Txt_Search.TextChanged += OnTextChanged;
             Txt_Search.FocusEntered += OnSearchFocused;
             List_Options.ItemSelected += OnItemSelected;
+            VisibilityChanged += OnVisibilityChanged;
         }
 
         public override void _ExitTree()
@@ -37,6 +40,15 @@ namespace Moonbreak
             Txt_Search.TextChanged -= OnTextChanged;
             Txt_Search.FocusEntered -= OnSearchFocused;
             List_Options.ItemSelected -= OnItemSelected;
+            VisibilityChanged -= OnVisibilityChanged;
+        }
+
+        // Not consumed: the click still reaches whatever it landed on (a category button switches and closes in one go).
+        public override void _Input(InputEvent @event)
+        {
+            if (!List_Options.Visible || @event is not InputEventMouseButton { Pressed: true } mb) { return; }
+            if (List_Options.GetGlobalRect().HasPoint(mb.Position) || Txt_Search.GetGlobalRect().HasPoint(mb.Position)) { return; }
+            Close();
         }
 
         /// <summary>The choices to offer; called on every focus of the search field.</summary>
@@ -79,6 +91,18 @@ namespace Moonbreak
             }
             List_Options.Visible = List_Options.ItemCount > 0;
             DebugDropdown.Place(List_Options, Txt_Search);
+        }
+
+        // The list is hoisted out of the row (DebugDropdown.Place), so hiding the row does not hide it.
+        private void OnVisibilityChanged()
+        {
+            if (!IsVisibleInTree()) { Close(); }
+        }
+
+        private void Close()
+        {
+            List_Options.Visible = false;
+            if (Txt_Search.HasFocus()) { Txt_Search.ReleaseFocus(); }
         }
 
         private void OnItemSelected(long index)

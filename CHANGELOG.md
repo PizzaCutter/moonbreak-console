@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-22)
+
+- `ConsoleSearchCommand`: the dropdown list now also closes on a click outside the field and the list, and when its
+  row is hidden (another category, or the menu closed). Before, it stayed open until something was picked.
+
 ## 0.3.0 (2026-12-22)
 
 - Needs [Moonbreak Core](https://github.com/PizzaCutter/moonbreak-core) (`addons/moonbreak_core`). `plugin.gd` reports

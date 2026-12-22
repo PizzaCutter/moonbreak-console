@@ -241,7 +241,7 @@ typed command do the same thing:
 | `DebugMenu` | CanvasLayer | Toggles with F1 (`ToggleKey`, or an Input Map action `debug_menu_toggle`). `CategoryButtons` (Button → category) and `CategoryContainers` (category → VBoxContainer) switch the visible section; `DefaultCategory` is shown first. |
 | `ConsoleCommandButton` | Button | Runs `Command` when pressed. |
 | `ConsoleArgCommand` | Control | `Btn_Run` + `Txt_Value` (LineEdit): runs `Command {value}`; `DefaultValue` pre-fills the field. |
-| `ConsoleSearchCommand` | Control | `Btn_Run` + `Txt_Search` (LineEdit) + `List_Options` (ItemList): a filterable dropdown that runs `Command {picked}`. Fixed choices go in `Options`; for live game data subclass it and override `BuildOptions()`. |
+| `ConsoleSearchCommand` | Control | `Btn_Run` + `Txt_Search` (LineEdit) + `List_Options` (ItemList): a filterable dropdown that runs `Command {picked}`. Fixed choices go in `Options`; for live game data subclass it and override `BuildOptions()`. The list closes on a pick, a click outside it, or when the row is hidden. |
 | `DebugDropdown` | static | `Place(list, anchor)` floats an ItemList under its field above the menu; `CloseSoon(list)` hides it after a short grace so a fast second click does not fall through to the game. |
 
 ```csharp
