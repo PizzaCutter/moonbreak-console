@@ -35,6 +35,22 @@ namespace Moonbreak
         public bool bIsOpen => _ui.Visible;
         public bool bIsOutputLogShowing => OutputLog?.bShowing ?? false;
 
+        /// <summary>
+        /// Restricts the console (panel and output log) to this rectangle, in the viewport's logical units, e.g. a
+        /// panel area next to a small game window. Null = the whole viewport.
+        /// </summary>
+        public Rect2? LayoutArea
+        {
+            get => _layoutArea;
+            set
+            {
+                if (_layoutArea == value) { return; }
+                _layoutArea = value;
+                ApplyLayout();
+            }
+        }
+
+        private Rect2? _layoutArea;
         private ConsoleUI _ui = null!;
         private bool _bPauseTree = true;
         private float _layoutScale = 1f;
@@ -89,21 +105,23 @@ namespace Moonbreak
         /// Sizes the console to the viewport. Its CanvasLayer is drawn in the viewport's logical units (after
         /// content scaling), so the panel follows <c>Window.ContentScaleFactor</c> by itself; the layer scale
         /// only applies <see cref="ConsoleSettings.LayoutScale"/>. A scaled layer no longer matches its parent
-        /// rect, so the root is then sized by hand (anchors would fill only 1/scale of the window).
+        /// rect, so the root is then sized by hand (anchors would fill only 1/scale of the window). With
+        /// <see cref="LayoutArea"/> set, the same happens inside that rectangle.
         /// </summary>
         public void ApplyLayout()
         {
-            Vector2 view = GetViewport().GetVisibleRect().Size;
+            if (Root == null) { return; }
+            Rect2 area = _layoutArea ?? new Rect2(Vector2.Zero, GetViewport().GetVisibleRect().Size);
             float scale = _layoutScale;
-            if (_bFitWindow && view.X > 0 && view.Y > 0)
+            if (_bFitWindow && area.Size.X > 0 && area.Size.Y > 0)
             {
-                float fit = Mathf.Min(view.X * FitMargin / PanelSize.X, view.Y * FitMargin / PanelSize.Y);
+                float fit = Mathf.Min(area.Size.X * FitMargin / PanelSize.X, area.Size.Y * FitMargin / PanelSize.Y);
                 scale = Mathf.Max(MinLayoutScale, Mathf.Min(scale, fit));
             }
 
-            if (Mathf.IsEqualApprox(scale, 1f))
+            if (_layoutArea == null && Mathf.IsEqualApprox(scale, 1f))
             {
-                // Unscaled: plain full-rect anchors, exactly the original layout.
+                // Unscaled and unrestricted: plain full-rect anchors, exactly the original layout.
                 Scale = Vector2.One;
                 Root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
                 return;
@@ -111,8 +129,8 @@ namespace Moonbreak
 
             Scale = new Vector2(scale, scale);
             Root.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-            Root.Position = Vector2.Zero;
-            Root.Size = view / scale;
+            Root.Position = area.Position / scale;
+            Root.Size = area.Size / scale;
         }
 
         public override void _Input(InputEvent @event)

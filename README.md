@@ -60,6 +60,7 @@ run its own flag through the same code with `DevConsole.Instance.RunScript(scrip
 | `bool bIsOpen`, `bool bIsOutputLogShowing`, `DismissOutputLog()` | Keep a small window enlarged until the result has been read. |
 | `Control Root` | Parent of the panel and the output log; modulate it to fade the console with the game. |
 | `ConsoleUI Ui` → `OverlayColor` | Dim the background less (or more) in a given situation. |
+| `Rect2? LayoutArea` | Confine the console to part of the viewport (logical units), e.g. a panel area beside a small game window. `OutputLog.bPinTop` puts the result log at the top of that area. |
 | `ApplyLayout()` | Re-fit after you resize the window yourself (it also runs on every viewport size change). |
 
 ## Usage

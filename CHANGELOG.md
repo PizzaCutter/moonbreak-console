@@ -6,7 +6,8 @@
   `output_log`, `output_log_lines`. Defaults keep the 0.1.0 behaviour.
 - Layout follows the viewport's logical size and `layout_scale`; a scaled console is sized by hand so it still
   fills the window, and `fit_window` shrinks the panel in small windows.
-- Optional on-screen output log of the last results (`ConsoleOutputLog`).
+- Optional on-screen output log of the last results (`ConsoleOutputLog`, `bPinTop`).
+- `DevConsole.LayoutArea` confines the console to a rectangle of the viewport.
 - `--console="cmd;@4 cmd;open"` command-line scripts (debug builds) and `DevConsole.RunScript`.
 - Hooks: `Opened`, `Closed`, `OutputPrinted`, `Print`, `Root`, `Ui`, `bIsOpen`, `DismissOutputLog`, `ConsoleUI.OverlayColor`.
 - `params` last parameters take the remaining words; arguments parse with the invariant culture; enum arguments.

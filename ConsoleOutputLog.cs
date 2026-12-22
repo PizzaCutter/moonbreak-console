@@ -27,6 +27,20 @@ namespace Moonbreak
 
         public int MaxLines = 16;
 
+        /// <summary>Pin the log to the top-left corner instead of the bottom-left (e.g. level with a small game window beside it).</summary>
+        public bool bPinTop
+        {
+            get => _bPinTop;
+            set
+            {
+                if (_bPinTop == value) { return; }
+                _bPinTop = value;
+                if (_panel != null) { PinToCorner(); }
+            }
+        }
+
+        private bool _bPinTop;
+
         private readonly List<(string Text, bool bError)> _lines = new();
         private PanelContainer _panel = null!;
         private Label _label = null!;
@@ -120,13 +134,18 @@ namespace Moonbreak
         }
 
         // Collapses the rect onto the corner point: the minimum size then grows it right (GrowHorizontal End)
-        // and up (GrowVertical Begin) to exactly the content, so a shorter burst shrinks back too.
+        // and away from the corner vertically to exactly the content, so a shorter burst shrinks back too.
         private void PinToCorner()
         {
+            float anchorY = _bPinTop ? 0f : 1f;
+            float offsetY = _bPinTop ? Margin : -Margin;
+            _panel.AnchorTop = anchorY;
+            _panel.AnchorBottom = anchorY;
+            _panel.GrowVertical = _bPinTop ? GrowDirection.End : GrowDirection.Begin;
             _panel.OffsetLeft = Margin;
             _panel.OffsetRight = Margin;
-            _panel.OffsetTop = -Margin;
-            _panel.OffsetBottom = -Margin;
+            _panel.OffsetTop = offsetY;
+            _panel.OffsetBottom = offsetY;
         }
 
         // Real time, not game time: the tree may be paused or time-scaled while results are read.
