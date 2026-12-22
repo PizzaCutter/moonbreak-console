@@ -4,22 +4,32 @@ extends EditorPlugin
 const AUTOLOAD_NAME = "DevConsole"
 const AUTOLOAD_PATH = "res://addons/moonbreak_console/DevConsole.cs"
 
+const CORE_DIR := "res://addons/moonbreak_core/"
+
 # Same names and defaults as ConsoleSettings.cs (the runtime falls back to those when an entry is missing).
-const SETTINGS = [
-	{"name": "moonbreak/console/pause_tree", "type": TYPE_BOOL, "default": true},
-	{"name": "moonbreak/console/layer", "type": TYPE_INT, "default": 128,
-		"hint": PROPERTY_HINT_RANGE, "hint_string": "-128,1024"},
-	{"name": "moonbreak/console/layout_scale", "type": TYPE_FLOAT, "default": 1.0,
-		"hint": PROPERTY_HINT_RANGE, "hint_string": "0.1,4,0.05"},
-	{"name": "moonbreak/console/fit_window", "type": TYPE_BOOL, "default": true},
-	{"name": "moonbreak/console/output_log", "type": TYPE_BOOL, "default": false},
-	{"name": "moonbreak/console/output_log_lines", "type": TYPE_INT, "default": 16,
-		"hint": PROPERTY_HINT_RANGE, "hint_string": "1,64"},
+# [key, type, default, hint, hint_string, basic] — registered by Moonbreak Core's settings.gd.
+const SETTINGS := [
+	["moonbreak/console/pause_tree", TYPE_BOOL, true, PROPERTY_HINT_NONE, "", true],
+	["moonbreak/console/layer", TYPE_INT, 128, PROPERTY_HINT_RANGE, "-128,1024", true],
+	["moonbreak/console/layout_scale", TYPE_FLOAT, 1.0, PROPERTY_HINT_RANGE, "0.1,4,0.05", true],
+	["moonbreak/console/fit_window", TYPE_BOOL, true, PROPERTY_HINT_NONE, "", true],
+	["moonbreak/console/output_log", TYPE_BOOL, false, PROPERTY_HINT_NONE, "", true],
+	["moonbreak/console/output_log_lines", TYPE_INT, 16, PROPERTY_HINT_RANGE, "1,64", true],
 ]
 
 var _panel = null
 
+# The C# side uses Moonbreak Core. Without it the C# project does not build at all; say why here instead
+# of leaving only the compiler error.
+func _core_installed() -> bool:
+	if FileAccess.file_exists(CORE_DIR + "settings.gd"):
+		return true
+	push_error("Moonbreak Console needs Moonbreak Core: git submodule add https://github.com/PizzaCutter/moonbreak-core addons/moonbreak_core, build, enable both plugins.")
+	return false
+
 func _enable_plugin() -> void:
+	if not _core_installed():
+		return
 	add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_PATH)
 
 func _disable_plugin() -> void:
@@ -28,7 +38,9 @@ func _disable_plugin() -> void:
 func _enter_tree() -> void:
 	# Registered on every editor start (not only on enable) so projects that enabled the plugin before
 	# these settings existed see them too. Values equal to the default are not written to project.godot.
-	_register_settings()
+	if not _core_installed():
+		return
+	load(CORE_DIR + "settings.gd").register(SETTINGS)
 	set_process_shortcut_input(true)
 	_panel = load("res://addons/moonbreak_console/EditorConsolePanel.cs").new()
 	_panel.visible = false
@@ -40,19 +52,9 @@ func _exit_tree() -> void:
 		_panel.queue_free()
 		_panel = null
 
-func _register_settings() -> void:
-	for s in SETTINGS:
-		if not ProjectSettings.has_setting(s.name):
-			ProjectSettings.set_setting(s.name, s.default)
-		ProjectSettings.set_initial_value(s.name, s.default)
-		ProjectSettings.set_as_basic(s.name, true)
-		var info := {"name": s.name, "type": s.type}
-		if s.has("hint"):
-			info["hint"] = s.hint
-			info["hint_string"] = s.hint_string
-		ProjectSettings.add_property_info(info)
-
 func _shortcut_input(event: InputEvent) -> void:
+	if _panel == null:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_QUOTELEFT:
 			if _panel.visible:

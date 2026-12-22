@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Moonbreak.Core;
 
 namespace Moonbreak
 {
@@ -149,6 +150,6 @@ namespace Moonbreak
         }
 
         // Real time, not game time: the tree may be paused or time-scaled while results are read.
-        private static double Now() => Time.GetTicksMsec() / 1000.0;
+        private static double Now() => RealTime.Seconds;
     }
 }

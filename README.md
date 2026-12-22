@@ -6,14 +6,18 @@ Developer console for Godot 4 C# (.NET 8). Floating modal overlay with fuzzy com
 
 ## Installation
 
-Add as a git submodule:
+Needs [Moonbreak Core](https://github.com/PizzaCutter/moonbreak-core) (shared fuzzy search and settings
+helpers). Add both as git submodules:
 
 ```
+git submodule add https://github.com/PizzaCutter/moonbreak-core addons/moonbreak_core
 git submodule add https://github.com/PizzaCutter/moonbreak-console addons/moonbreak_console
 ```
 
-Enable in Godot: **Project → Project Settings → Plugins → Moonbreak Console → Enable**. Enabling registers the
-`DevConsole` autoload (`res://addons/moonbreak_console/DevConsole.cs`); that is the only setup step.
+Build the C# project once, then enable in Godot: **Project → Project Settings → Plugins → Moonbreak Console →
+Enable** (Moonbreak Core too; it sets nothing up). Enabling registers the `DevConsole` autoload
+(`res://addons/moonbreak_console/DevConsole.cs`); that is the only setup step. Without `addons/moonbreak_core` the C#
+project won't build, and `plugin.gd` says so in the Output panel.
 
 ## API at a glance
 
@@ -106,7 +110,8 @@ Two match modes, sorted descending by score:
 
 Results update on every keypress. Matched characters are highlighted in the results list. Search only applies to `Category.Name` — typing a space switches to parameter entry without affecting the results.
 
-The counter in the top-right of the input bar shows `matched/total` commands.
+The counter in the top-right of the input bar shows `matched/total` commands. The matcher is Moonbreak Core's
+`Moonbreak.Core.FuzzySearch` (same ranking as the other Moonbreak tools' search boxes).
 
 ## Registering Commands
 

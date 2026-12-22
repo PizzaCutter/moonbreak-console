@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-22)
+
+- Needs [Moonbreak Core](https://github.com/PizzaCutter/moonbreak-core) (`addons/moonbreak_core`). `plugin.gd` reports
+  a missing core in the Output panel instead of registering a broken autoload.
+- `FuzzySearch` moved to core: `Moonbreak.FuzzySearch` is now `Moonbreak.Core.FuzzySearch` (same `Score` /
+  `GetMatchPositions`). Breaking for code that called it directly.
+- Settings are read through core's `MoonbreakSettings` and registered by core's `settings.gd`; same keys, defaults
+  and behaviour. The output log's clock is core's `RealTime`.
+
 ## 0.2.0
 
 - Settings under `moonbreak/console/*` (Project Settings): `pause_tree`, `layer`, `layout_scale`, `fit_window`,
