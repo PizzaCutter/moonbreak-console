@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Godot;
@@ -135,7 +136,7 @@ namespace Moonbreak
 
         public static List<Node> FindNodesOfType(Node root, Type targetType)
         {
-            var results = new List<Node>();
+            List<Node> results = new();
             if (targetType.IsInstanceOfType(root)) { results.Add(root); }
             foreach (Node child in root.GetChildren())
             {
@@ -144,14 +145,33 @@ namespace Moonbreak
             return results;
         }
 
+        /// <summary>
+        /// Converts typed words to the method's parameters. Missing trailing arguments use their defaults. A
+        /// <c>params T[]</c> last parameter takes every remaining word, so free text ("a quest with spaces")
+        /// reaches the command whole. Numbers parse with the invariant culture so <c>0.5</c> works on every
+        /// machine locale.
+        /// </summary>
         internal static object?[] ConvertArgs(string[] args, ParameterInfo[] parameters)
         {
             object?[] result = new object?[parameters.Length];
             for (int i = 0; i < parameters.Length; i++)
             {
+                if (IsParamArray(parameters[i]))
+                {
+                    Type elementType = parameters[i].ParameterType.GetElementType()!;
+                    int count = Math.Max(0, args.Length - i);
+                    Array rest = Array.CreateInstance(elementType, count);
+                    for (int j = 0; j < count; j++)
+                    {
+                        rest.SetValue(ConvertArg(args[i + j], elementType), j);
+                    }
+                    result[i] = rest;
+                    break;
+                }
+
                 if (i < args.Length)
                 {
-                    result[i] = Convert.ChangeType(args[i], parameters[i].ParameterType);
+                    result[i] = ConvertArg(args[i], parameters[i].ParameterType);
                 }
                 else if (parameters[i].HasDefaultValue)
                 {
@@ -163,6 +183,18 @@ namespace Moonbreak
                 }
             }
             return result;
+        }
+
+        internal static bool IsParamArray(ParameterInfo parameter)
+            => parameter.ParameterType.IsArray && parameter.IsDefined(typeof(ParamArrayAttribute), false);
+
+        private static object? ConvertArg(string arg, Type type)
+        {
+            if (type.IsEnum)
+            {
+                return Enum.Parse(type, arg, ignoreCase: true);
+            }
+            return Convert.ChangeType(arg, type, CultureInfo.InvariantCulture);
         }
     }
 }

@@ -12,6 +12,23 @@ namespace Moonbreak
         public Action<string>? ExecuteAction = null;
         public Action? CloseAction = null;
 
+        /// <summary>Default dimming behind the panel.</summary>
+        public static readonly Color DefaultOverlayColor = new Color("#000000cc");
+
+        private ColorRect _overlay = null!;
+        private Color _overlayColor = DefaultOverlayColor;
+
+        /// <summary>Colour of the full-screen dimming behind the panel (e.g. lighter when the window is small).</summary>
+        public Color OverlayColor
+        {
+            get => _overlayColor;
+            set
+            {
+                _overlayColor = value;
+                if (_overlay != null) { _overlay.Color = value; }
+            }
+        }
+
         private LineEdit _inputBar = null!;
         private Label _countLabel = null!;
         private VBoxContainer _resultsList = null!;
@@ -61,13 +78,13 @@ namespace Moonbreak
 
         private void BuildUI()
         {
-            ColorRect overlay = new ColorRect
+            _overlay = new ColorRect
             {
-                Color = new Color("#000000cc"),
+                Color = _overlayColor,
                 AnchorRight = 1,
                 AnchorBottom = 1,
             };
-            AddChild(overlay);
+            AddChild(_overlay);
 
             CenterContainer center = new CenterContainer();
             center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -269,14 +286,21 @@ namespace Moonbreak
 
             string paramHint = BuildParamHint(cmd.Parameters);
             if (!string.IsNullOrEmpty(paramHint))
-                sb.Append($" [color=#{TextDim.ToHtml(false)}]{paramHint}[/color]");
+            {
+                sb.Append($" [color=#{TextDim.ToHtml(false)}]{EscapeBbcode(paramHint)}[/color]");
+            }
 
             if (!string.IsNullOrEmpty(cmd.Description))
+            {
                 sb.Append($"  [color=#{TextDesc.ToHtml(false)}]{cmd.Description}[/color]");
+            }
 
             rtl.Text = sb.ToString();
             return rtl;
         }
+
+        // "[quest...]" would otherwise be read as a BBCode tag and vanish.
+        private static string EscapeBbcode(string text) => text.Replace("[", "[lb]");
 
         private string BuildParamHint(ParameterInfo[] parameters)
         {
@@ -284,7 +308,14 @@ namespace Moonbreak
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
             foreach (ParameterInfo p in parameters)
             {
-                sb.Append($"<{p.Name}:{p.ParameterType.Name}> ");
+                if (CommandRegistry.IsParamArray(p))
+                {
+                    sb.Append($"[{p.Name}...] ");
+                }
+                else
+                {
+                    sb.Append($"<{p.Name}:{p.ParameterType.Name}> ");
+                }
             }
             return sb.ToString().TrimEnd();
         }
